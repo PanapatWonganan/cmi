@@ -1,0 +1,277 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Type scale tuned for Thai (design.md §4.2): nothing below 13px, roomy line-heights. */
+@theme {
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-sans);
+  --font-wordmark: var(--font-outfit);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-strong: var(--primary-strong);
+  --color-brand-panel: var(--brand-panel);
+  --color-brand-panel-foreground: var(--brand-panel-foreground);
+  --color-brand-panel-muted: var(--brand-panel-muted);
+  --color-brand-panel-accent: var(--brand-panel-accent);
+  --color-table-header: var(--table-header);
+  --shadow-float: var(--shadow-float);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-canvas: var(--canvas);
+  /* 12px everywhere (design.md §5). Rows inside menus and popovers sit 4px in, so they use 8px to stay concentric. */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
+}
+
+/*
+ * VENDR design tokens — see frontend/design.md §3.
+ * Innobic blue (softened from the logo's #001CBE) on a clean white page with
+ * Apple-style neutral greys. Solid blue only for the main button and selected
+ * marks; a pale blue tint for the active row and featured surfaces; a deeper
+ * blue for links and document numbers; five status tones kept apart.
+ */
+:root {
+  --background: #ffffff;
+  /* Page body behind the cards: one step below the white sidebar and top bar. */
+  --canvas: #f5f5f7;
+  --foreground: #1d1d1f;
+  --card: #ffffff;
+  --card-foreground: #1d1d1f;
+  --popover: #ffffff;
+  --popover-foreground: #1d1d1f;
+  --primary: #2b5be8;
+  --primary-foreground: #ffffff;
+  --primary-hover: #2350d6;
+  --primary-subtle: #eef3fe;
+  --primary-strong: #1f4fd6;
+  --secondary: #f2f2f5;
+  --secondary-foreground: #1d1d1f;
+  --muted: #f2f2f5;
+  --muted-foreground: #6e6e73;
+  --accent: #f2f2f5;
+  --accent-foreground: #1d1d1f;
+  --destructive: #d92d20;
+  --border: #e8e8ed;
+  --input: #d2d2d7;
+  --ring: #2b5be8;
+  --table-header: #fafafc;
+  --status-neutral-fg: #55555c;
+  --status-neutral-bg: #f2f2f3;
+  --status-neutral-border: #f2f2f3;
+  /* Tinted backgrounds and icon colours follow respond.io's DLS callouts (borderless);
+       text keeps our darker shade so it passes 4.5:1 on the tint. */
+  --status-neutral-icon: #8f8f94;
+  /* Pills (StatusBadge) use the lighter *-soft tints; Alert keeps the stronger *-bg. */
+  --status-neutral-soft: #f0f0f3;
+  --status-info-fg: #1849a9;
+  --status-info-bg: #e5efff;
+  --status-info-border: #e5efff;
+  --status-info-icon: #1a6eff;
+  --status-info-soft: #eaf1fd;
+  --status-success-fg: #067647;
+  --status-success-bg: #dbf5e1;
+  --status-success-border: #dbf5e1;
+  --status-success-icon: #2ca54a;
+  --status-success-soft: #e8f6ee;
+  --status-warning-fg: #9a4a06;
+  --status-warning-bg: #ffebd1;
+  --status-warning-border: #ffebd1;
+  --status-warning-icon: #fa8900;
+  --status-warning-soft: #fdf2de;
+  --status-danger-fg: #b42318;
+  --status-danger-bg: #ffd4d1;
+  --status-danger-border: #ffd4d1;
+  --status-danger-icon: #ff382e;
+  --status-danger-soft: #fdebeb;
+  --chart-1: #2b5be8;
+  --chart-2: #dde6fc;
+  --chart-3: #38a0b0;
+  --chart-4: #f79009;
+  --chart-5: #aeaeb2;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #3a3a3c;
+  --sidebar-primary: #e6edfd;
+  --sidebar-primary-foreground: #1f4fd6;
+  --sidebar-accent: #f2f2f5;
+  --sidebar-accent-foreground: #1d1d1f;
+  --sidebar-border: #e8e8ed;
+  --sidebar-ring: #2b5be8;
+  --shadow-float:
+    0 4px 8px -4px rgb(29 29 31 / 0.06), 0 12px 24px -8px rgb(29 29 31 / 0.1);
+  /* Login showcase panel "Midnight": deep navy with soft light from two
+       corners, the same in both themes. Muted text is 9.4:1 on the navy and
+       6.3:1 where the light is strongest; the lime accent is 11.7:1. */
+  --brand-panel: #0a1030;
+  --brand-panel-foreground: #ffffff;
+  --brand-panel-muted: #aeb8d6;
+  --brand-panel-accent: #b5db55;
+  --brand-panel-glow: rgb(72 116 255 / 0.55);
+  --brand-panel-glow-2: rgb(35 80 214 / 0.55);
+  --brand-panel-glow-lime: rgb(165 206 68 / 0.18);
+  /* VENDR mark: Innobic lime and blue strands; brighter on dark surfaces. */
+  --logo-blue: #2b5be8;
+  --logo-lime: #a5ce44;
+  --logo-blue-on-dark: #5b82ff;
+  --logo-lime-on-dark: #b5db55;
+}
+
+.dark {
+  --background: #111113;
+  --canvas: #0d0d0f;
+  --foreground: #f5f5f7;
+  --card: #18181b;
+  --card-foreground: #f5f5f7;
+  --popover: #1f1f23;
+  --popover-foreground: #f5f5f7;
+  --primary: #3d6bf5;
+  --primary-foreground: #ffffff;
+  --primary-hover: #4e79f7;
+  --primary-subtle: #172036;
+  --primary-strong: #8da6ff;
+  --secondary: #232327;
+  --secondary-foreground: #ece9f3;
+  --muted: #232327;
+  --muted-foreground: #a1a1a6;
+  --accent: #232327;
+  --accent-foreground: #ece9f3;
+  --destructive: #f97066;
+  --border: rgb(255 255 255 / 0.08);
+  --input: rgb(255 255 255 / 0.14);
+  --ring: #6e8eff;
+  --table-header: #1c1c1f;
+  --status-neutral-fg: #d4d4d8;
+  --status-neutral-bg: #2a2a2e;
+  --status-neutral-border: #2a2a2e;
+  --status-neutral-icon: #a1a1aa;
+  --status-neutral-soft: #2a2a2f;
+  --status-info-fg: #84adff;
+  --status-info-bg: #353c45;
+  --status-info-border: #353c45;
+  --status-info-icon: #6ba4ff;
+  --status-info-soft: #1c2940;
+  --status-success-fg: #75e0a7;
+  --status-success-bg: #2a4133;
+  --status-success-border: #2a4133;
+  --status-success-icon: #51d271;
+  --status-success-soft: #163024;
+  --status-warning-fg: #fec84b;
+  --status-warning-bg: #3f3322;
+  --status-warning-border: #3f3322;
+  --status-warning-icon: #ffa024;
+  --status-warning-soft: #33291a;
+  --status-danger-fg: #fda29b;
+  --status-danger-bg: #751600;
+  --status-danger-border: #751600;
+  --status-danger-icon: #ff5f57;
+  --status-danger-soft: #3a1f22;
+  --chart-1: #6e8eff;
+  --chart-2: #26335c;
+  --chart-3: #5fc4d2;
+  --chart-4: #fdb022;
+  --chart-5: #71717a;
+  --sidebar: #17171a;
+  --sidebar-foreground: #d4d4d8;
+  --sidebar-primary: #1d2a4d;
+  --sidebar-primary-foreground: #8da6ff;
+  --sidebar-accent: #26262a;
+  --sidebar-accent-foreground: #ece9f3;
+  --sidebar-border: rgb(255 255 255 / 0.08);
+  --sidebar-ring: #6e8eff;
+  --logo-blue: #5b82ff;
+  --logo-lime: #b5db55;
+}
+
+/* Login showcase panel background (design.md §8 login). */
+@utility bg-brand-panel-glow {
+  background:
+    radial-gradient(
+      60% 48% at 12% 6%,
+      var(--brand-panel-glow),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 45% at 96% 96%,
+      var(--brand-panel-glow-2),
+      transparent 70%
+    ),
+    radial-gradient(
+      38% 30% at 4% 100%,
+      var(--brand-panel-glow-lime),
+      transparent 70%
+    ),
+    var(--brand-panel);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 0.875rem;
+    /* Thai stacks marks above and below the line; never go tighter than 1.5. */
+    line-height: 1.6;
+  }
+  /* Amounts, quantities and dates line up in columns. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
