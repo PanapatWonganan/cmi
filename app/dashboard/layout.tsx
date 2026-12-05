@@ -1,0 +1,27 @@
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+
+import { AdminSidebar } from "@/components/admin/app-sidebar";
+import { AdminHeader } from "@/components/admin/site-header";
+
+export const metadata = { title: "VENDR · แดชบอร์ด" };
+
+export default function DashboardLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <SidebarProvider
+      style={
+        {
+          "--sidebar-width": "calc(var(--spacing) * 72)",
+          "--header-height": "calc(var(--spacing) * 12)",
+        } as React.CSSProperties
+      }
+    >
+      <AdminSidebar variant="sidebar" />
+      <SidebarInset className="bg-canvas">
+        <AdminHeader />
+        {children}
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
