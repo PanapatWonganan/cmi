@@ -17,7 +17,6 @@ import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -223,9 +222,7 @@ export function BillsTable() {
                         <MoreHorizontalIcon />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuGroup>
-                          <DropdownMenuLabel>{bill.number}</DropdownMenuLabel>
-                        </DropdownMenuGroup>
+                        <DropdownMenuLabel>{bill.number}</DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         {action ? (
                           <DropdownMenuItem
