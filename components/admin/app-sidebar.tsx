@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/sidebar";
 
 const navMain = [
-  { title: "ภาพรวมจัดซื้อ", url: "/dashboard", icon: LayoutDashboardIcon },
+  { title: "ภาพรวมร้าน", url: "/dashboard", icon: LayoutDashboardIcon },
   { title: "สต็อกสินค้า", url: "/dashboard/stock", icon: BoxesIcon },
   { title: "ลูกค้า (CRM)", url: "/dashboard/crm", icon: UsersIcon },
 ];
@@ -56,7 +56,7 @@ export function AdminSidebar({
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>จัดซื้อจัดจ้าง</SidebarGroupLabel>
+          <SidebarGroupLabel>จัดการร้าน</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navMain.map((item) => (

@@ -183,6 +183,12 @@ function SummaryRow() {
 function StockTable() {
   const isOwner = useAuth()?.role === "owner";
   const [tab, setTab] = React.useState("all");
+
+  // เปิดแท็บตามลิงก์จากหน้าภาพรวม (?status=low|dead)
+  React.useEffect(() => {
+    const s = new URLSearchParams(window.location.search).get("status");
+    if (s && TABS.some((t) => t.value === s)) setTab(s);
+  }, []);
   const [q, setQ] = React.useState("");
   const [uploadFor, setUploadFor] = React.useState<StockRow | null>(null);
   const [salePrefill, setSalePrefill] = React.useState<{

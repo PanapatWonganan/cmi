@@ -46,7 +46,7 @@ import { changePassword, logout } from "./api";
 import { useAuth } from "./auth";
 
 const pageTitles: Record<string, string> = {
-  "/dashboard": "ภาพรวมจัดซื้อ",
+  "/dashboard": "ภาพรวมร้าน",
   "/dashboard/stock": "สต็อกสินค้า",
   "/dashboard/crm": "ลูกค้า (CRM)",
 };

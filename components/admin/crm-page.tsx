@@ -165,6 +165,12 @@ function daysLeftLabel(daysLeft: number) {
 
 function CustomersTable() {
   const [tab, setTab] = React.useState("all");
+
+  // เปิดแท็บตามลิงก์จากหน้าภาพรวม (?status=due|risk)
+  React.useEffect(() => {
+    const s = new URLSearchParams(window.location.search).get("status");
+    if (s && TABS.some((t) => t.value === s)) setTab(s);
+  }, []);
   const [q, setQ] = React.useState("");
   const query = new URLSearchParams();
   if (tab !== "all") query.set("status", tab);
