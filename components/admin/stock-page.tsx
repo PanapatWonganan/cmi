@@ -6,6 +6,7 @@ import {
   PackageIcon,
   PackageSearchIcon,
   SearchIcon,
+  ShoppingCartIcon,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +48,7 @@ import {
   type StockRow,
   type StockSummary,
 } from "./api";
+import { SaleDialog } from "./sale-dialog";
 import { UploadImageDialog } from "./upload-image-dialog";
 
 const TABS = [
@@ -154,6 +156,7 @@ function StockTable() {
   const [tab, setTab] = React.useState("all");
   const [q, setQ] = React.useState("");
   const [uploadFor, setUploadFor] = React.useState<StockRow | null>(null);
+  const [saleOpen, setSaleOpen] = React.useState(false);
   const query = new URLSearchParams();
   if (tab !== "all") query.set("status", tab);
   if (q.trim()) query.set("q", q.trim());
@@ -190,6 +193,10 @@ function StockTable() {
               ))}
             </TabsList>
           </Tabs>
+          <Button onClick={() => setSaleOpen(true)}>
+            <ShoppingCartIcon />
+            บันทึกการขาย
+          </Button>
         </div>
       </div>
 
@@ -343,6 +350,12 @@ function StockTable() {
           if (!o) setUploadFor(null);
         }}
       />
+      {saleOpen && (
+        <SaleDialog
+          open={saleOpen}
+          onOpenChange={(o) => setSaleOpen(o)}
+        />
+      )}
     </Card>
   );
 }

@@ -80,9 +80,7 @@ func registerUploadRoutes(mux *http.ServeMux, shop *ShopStore) {
 	mux.HandleFunc("POST /api/products/{id}/image", func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 
-		shop.mu.RLock()
-		_, exists := shop.product(id)
-		shop.mu.RUnlock()
+		oldURL, exists := shop.productImage(id)
 		if !exists {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "product not found"})
 			return
@@ -131,21 +129,17 @@ func registerUploadRoutes(mux *http.ServeMux, shop *ShopStore) {
 		}
 
 		url := "/uploads/" + name
-		shop.mu.Lock()
-		for i := range shop.products {
-			if shop.products[i].ID == id {
-				// ลบรูปเก่าทิ้ง ไม่ให้ไฟล์กองสะสม
-				if old := shop.products[i].ImageURL; old != "" {
-					oldName := strings.TrimPrefix(old, "/uploads/")
-					if oldName != "" && !strings.Contains(oldName, "/") {
-						_ = os.Remove(filepath.Join(uploadDir, oldName))
-					}
-				}
-				shop.products[i].ImageURL = url
-				break
+		if err := shop.setProductImage(id, url); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "save error"})
+			return
+		}
+		// ลบรูปเก่าทิ้ง ไม่ให้ไฟล์กองสะสม
+		if oldURL != "" {
+			oldName := strings.TrimPrefix(oldURL, "/uploads/")
+			if oldName != "" && !strings.Contains(oldName, "/") {
+				_ = os.Remove(filepath.Join(uploadDir, oldName))
 			}
 		}
-		shop.mu.Unlock()
 
 		writeJSON(w, http.StatusOK, map[string]any{
 			"imageUrl": url,

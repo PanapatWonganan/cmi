@@ -5,6 +5,7 @@ import {
   MessageCircleIcon,
   PhoneIcon,
   SearchIcon,
+  ShoppingBagIcon,
   StoreIcon,
   UserCheckIcon,
 } from "lucide-react";
@@ -52,6 +53,7 @@ import {
   type CRMSummary,
   type CustomerRow,
 } from "./api";
+import { SaleDialog } from "./sale-dialog";
 
 const TABS = [
   { value: "all", label: "ทั้งหมด" },
@@ -170,6 +172,10 @@ function CustomersTable() {
   const { data, loading, error } = useApi<CustomerRow[]>(
     `/api/crm/customers?${query.toString()}`,
   );
+  const [salePrefill, setSalePrefill] = React.useState<{
+    productId?: string;
+    customerId?: string;
+  } | null>(null);
 
   async function contact(row: CustomerRow) {
     try {
@@ -250,7 +256,7 @@ function CustomersTable() {
                 ยอดสะสม
               </TableHead>
               <TableHead>สถานะ</TableHead>
-              <TableHead className="w-28" />
+              <TableHead className="w-56" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -317,22 +323,46 @@ function CustomersTable() {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    {row.status !== "contacted" && (
+                    <div className="flex items-center justify-end gap-1.5">
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => contact(row)}
+                        onClick={() =>
+                          setSalePrefill({
+                            customerId: row.id,
+                            productId: row.productId || undefined,
+                          })
+                        }
                       >
-                        <UserCheckIcon />
-                        ติดตามแล้ว
+                        <ShoppingBagIcon />
+                        ซื้อซ้ำ
                       </Button>
-                    )}
+                      {row.status !== "contacted" && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => contact(row)}
+                        >
+                          <UserCheckIcon />
+                          ติดตามแล้ว
+                        </Button>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               );
             })}
           </TableBody>
         </Table>
+      )}
+      {salePrefill !== null && (
+        <SaleDialog
+          open
+          onOpenChange={(o) => {
+            if (!o) setSalePrefill(null);
+          }}
+          prefill={salePrefill}
+        />
       )}
     </Card>
   );

@@ -149,6 +149,36 @@ export async function uploadProductImage(id: string, file: File) {
   return body!.imageUrl!;
 }
 
+export type SaleRequest = {
+  productId: string;
+  qty: number;
+  unitPrice?: number;
+  customerId?: string;
+  newCustomer?: { name: string; channel: string; contact: string };
+};
+
+export type SaleResponse = {
+  saleId: number;
+  productId: string;
+  customerId?: string;
+  qty: number;
+  total: number;
+  onHandLeft: number;
+};
+
+export async function recordSale(req: SaleRequest) {
+  const res = await fetch("/api/sales", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  const body = (await res.json().catch(() => null)) as
+    | (SaleResponse & { error?: string })
+    | null;
+  if (!res.ok) throw new Error(body?.error ?? `API ${res.status}`);
+  return body!;
+}
+
 export async function markContacted(id: string) {
   const res = await fetch(`/api/crm/customers/${id}/contact`, {
     method: "POST",

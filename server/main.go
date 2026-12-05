@@ -178,9 +178,16 @@ func cors(next http.Handler) http.Handler {
 }
 
 func main() {
+	db, err := openDB("data.db")
+	if err != nil {
+		log.Fatalf("open db: %v", err)
+	}
+	shop := &ShopStore{db: db}
+
 	store := &Store{bills: seed()}
 	mux := http.NewServeMux()
-	shop := registerShopRoutes(mux)
+	registerShopRoutes(mux, shop)
+	registerSalesRoutes(mux, shop)
 	registerUploadRoutes(mux, shop)
 
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
