@@ -115,11 +115,15 @@ func setSessionCookie(w http.ResponseWriter, token string, maxAge int) {
 	})
 }
 
-// isPublic: เส้นทางที่ไม่ต้อง login
+// isPublic: เส้นทางที่ไม่ต้อง login — ทุกอย่างนอก /api/* คือไฟล์หน้าเว็บ
+// (ตัวหน้าแดชบอร์ดเองเช็ค session ฝั่ง client แล้วเด้งไป /login; ข้อมูลจริง
+// ทั้งหมดอยู่หลัง /api/* ซึ่งตรวจ session เสมอ)
 func isPublic(r *http.Request) bool {
 	p := r.URL.Path
+	if !strings.HasPrefix(p, "/api/") {
+		return true
+	}
 	return p == "/api/health" || p == "/api/auth/login" ||
-		strings.HasPrefix(p, "/uploads/") ||
 		(r.Method == http.MethodGet && strings.HasPrefix(p, "/api/public/"))
 }
 
