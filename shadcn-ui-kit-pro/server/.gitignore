@@ -1,0 +1,5 @@
+uploads/
+data.db*
+webroot/*
+!webroot/.keep
+dist/
