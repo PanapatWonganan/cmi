@@ -55,7 +55,11 @@
   /* ------------------------------------------------------------------ components */
   const stars = (n, size) => `<span class="stars"${size ? ` style="--s:${size}px"` : ''}>${[1, 2, 3, 4, 5].map(i => I.star.replace('<svg', `<svg class="${i <= Math.round(n) ? '' : 'off'}"`)).join('')}</span>`;
 
-  const packshot = (p, cls = '') => `
+  /* ถ้าสินค้ามีรูปจริงจากหลังบ้าน ใช้รูปแทน packshot ที่วาดด้วย CSS */
+  const packshot = (p, cls = '') => p.image ? `
+    <div class="pack pack-photo ${cls}" style="--accent:${p.accent}">
+      <img src="${p.image}" alt="${esc(p.name)}" loading="lazy">
+    </div>` : `
     <div class="pack ${p.powder ? 'is-powder' : ''} ${cls}" style="--accent:${p.accent}" aria-hidden="true">
       <div class="pk-top">${miniMark(p.accent)}<span>CMMLIFE</span></div>
       <div class="pk-rule"></div>
@@ -222,6 +226,7 @@
     const featured = products.filter(p => p.cat !== 'bundle').slice(0, 4);
     const bundles = products.filter(p => p.cat === 'bundle');
     const hp = byId('probio-pro-plus'), hp2 = byId('fertility-prep'), hp3 = byId('cranberry-pac36');
+    const site = CMM.site || {};
     return `
       <section class="hero">
         <div class="wrap">
@@ -237,12 +242,13 @@
             </div>
           </div>
           <div class="hero-visual reveal d2">
+            ${site.hero ? `<img class="hero-photo" src="${site.hero}" alt="CMMLIFE">` : `
             <div class="hero-ring"></div><div class="hero-ring r2"></div><div class="hero-ring r3"></div>
             <div class="hero-pack p2">${packshot(hp2)}</div>
             <div class="hero-pack p3">${packshot(hp3)}</div>
             <div class="hero-pack">${packshot(hp)}</div>
             <div class="hero-note n1"><span class="dot"></span><div><b>La-14® · HN001™</b>ตรวจพบในช่องคลอด 80% ที่วันที่ 14</div></div>
-            <div class="hero-note n2"><span class="dot aq"></span><div><b>ไม่ต้องแช่เย็น</b>คง CFU ตามฉลากถึงวันหมดอายุ</div></div>
+            <div class="hero-note n2"><span class="dot aq"></span><div><b>ไม่ต้องแช่เย็น</b>คง CFU ตามฉลากถึงวันหมดอายุ</div></div>`}
           </div>
         </div>
       </section>
@@ -257,6 +263,13 @@
           </div>
         </div>
       </section>
+
+      ${site.promo ? `
+      <section class="section" style="padding-top:0">
+        <div class="wrap">
+          <a href="#/shop" class="promo-banner io"><img src="${site.promo}" alt="โปรโมชัน CMMLIFE"></a>
+        </div>
+      </section>` : ''}
 
       <section class="section" style="padding-top:0">
         <div class="wrap">
@@ -531,7 +544,7 @@
       <div class="about-hero">
         <div><span class="t-accent">our purpose</span><h1 class="t-display mt2" style="font-size:clamp(30px,4vw,44px)">ให้ผู้หญิงไทยดูแลสุขภาพจากภายในได้อย่างมั่นใจ ด้วยผลิตภัณฑ์ที่มีงานวิจัยรองรับ ไม่ใช่คำโฆษณา</h1>
           <p class="t-body-l muted mt6">สำหรับผู้หญิงไทยที่ใส่ใจสุขภาพภายในแต่ไม่ไว้ใจคำโฆษณาเกินจริง CMMLIFE คือกลุ่มผลิตภัณฑ์เสริมอาหารที่คัดวัตถุดิบจากหลักฐานทางคลินิกและอธิบายกลไกให้เข้าใจได้ — ต่างจากแบรนด์ทั่วไปที่ขายด้วยความสวยและคำสัญญา</p></div>
-        <div class="visual">${logoMark('#FFFFFF', '#E6398B', '#8FD0D8')}</div>
+        <div class="visual">${(CMM.site || {}).about ? `<img class="about-photo" src="${CMM.site.about}" alt="CMMLIFE">` : logoMark('#FFFFFF', '#E6398B', '#8FD0D8')}</div>
       </div>
       <section class="section">
         <div class="values">
@@ -697,5 +710,7 @@
   }
   let lastPath = '';
   window.addEventListener('hashchange', () => { const p = location.hash.split('?')[0]; closeDrawer(); $('#sheet').classList.remove('open'); document.body.classList.remove('lock'); render(); if (p !== lastPath) window.scrollTo({ top: 0 }); lastPath = p; });
-  renderShell(); lastPath = location.hash.split('?')[0]; render();
+  renderShell(); lastPath = location.hash.split('?')[0];
+  // รอข้อมูลสด (ราคา/สต็อก/รูป) จากหลังบ้านก่อนวาดครั้งแรก — ล้มเหลวก็วาดด้วยข้อมูลเดิม
+  (CMM.ready || Promise.resolve()).then(render, render);
 })();
