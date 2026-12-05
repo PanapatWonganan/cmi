@@ -49,6 +49,7 @@ const pageTitles: Record<string, string> = {
   "/dashboard": "ภาพรวมร้าน",
   "/dashboard/stock": "สต็อกสินค้า",
   "/dashboard/crm": "ลูกค้า (CRM)",
+  "/dashboard/site": "รูปภาพหน้าเว็บ",
 };
 
 const roleLabel: Record<string, string> = {

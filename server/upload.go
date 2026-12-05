@@ -18,10 +18,10 @@ import (
 )
 
 const (
-	maxUploadBytes = 10 << 20 // 10 MB — ระบบย่อ/บีบอัดเองก่อนเก็บ
-	uploadDir      = "uploads"
-	maxDimension   = 1200 // ด้านยาวสุดหลังย่อ
-	jpegQuality    = 85
+	maxUploadBytes  = 10 << 20 // 10 MB — ระบบย่อ/บีบอัดเองก่อนเก็บ
+	uploadDir       = "uploads"
+	productImageDim = 1200 // ด้านยาวสุดของรูปสินค้า
+	jpegQuality     = 85
 )
 
 // สกุลไฟล์ที่รับ: ตรวจจาก magic bytes จริง ไม่ใช่นามสกุลไฟล์
@@ -31,10 +31,10 @@ var allowedImageTypes = map[string]bool{
 	"image/webp": true,
 }
 
-// processImage decodes, downscales to maxDimension on the longest side,
+// processImage decodes, downscales to maxDim on the longest side,
 // and re-encodes: PNG with transparency stays PNG, everything else
 // becomes JPEG (q85). Returns the encoded bytes and file extension.
-func processImage(src io.Reader) ([]byte, string, int, int, error) {
+func processImage(src io.Reader, maxDim int) ([]byte, string, int, int, error) {
 	img, _, err := image.Decode(src)
 	if err != nil {
 		return nil, "", 0, 0, fmt.Errorf("decode: %w", err)
@@ -42,8 +42,8 @@ func processImage(src io.Reader) ([]byte, string, int, int, error) {
 
 	b := img.Bounds()
 	w, h := b.Dx(), b.Dy()
-	if w > maxDimension || h > maxDimension {
-		scale := float64(maxDimension) / float64(max(w, h))
+	if w > maxDim || h > maxDim {
+		scale := float64(maxDim) / float64(max(w, h))
 		nw, nh := int(float64(w)*scale+0.5), int(float64(h)*scale+0.5)
 		dst := image.NewRGBA(image.Rect(0, 0, nw, nh))
 		draw.CatmullRom.Scale(dst, dst.Bounds(), img, b, draw.Over, nil)
@@ -114,7 +114,7 @@ func registerUploadRoutes(mux *http.ServeMux, shop *ShopStore) {
 		}
 
 		// ย่อเป็นสูงสุด 1200px + บีบอัดอัตโนมัติ
-		data, ext, outW, outH, err := processImage(file)
+		data, ext, outW, outH, err := processImage(file, productImageDim)
 		if err != nil {
 			writeJSON(w, http.StatusUnprocessableEntity,
 				map[string]string{"error": "อ่านไฟล์รูปไม่ได้ ไฟล์อาจเสียหาย"})

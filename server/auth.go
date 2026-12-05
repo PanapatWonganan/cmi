@@ -118,7 +118,9 @@ func setSessionCookie(w http.ResponseWriter, token string, maxAge int) {
 // isPublic: เส้นทางที่ไม่ต้อง login
 func isPublic(r *http.Request) bool {
 	p := r.URL.Path
-	return p == "/api/health" || p == "/api/auth/login" || strings.HasPrefix(p, "/uploads/")
+	return p == "/api/health" || p == "/api/auth/login" ||
+		strings.HasPrefix(p, "/uploads/") ||
+		(r.Method == http.MethodGet && strings.HasPrefix(p, "/api/public/"))
 }
 
 // ownerOnly: การจัดการสินค้า (ยกเว้นรับของเข้า/อัพรูป) สงวนสิทธิ์เจ้าของ

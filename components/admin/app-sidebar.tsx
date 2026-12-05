@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   BoxesIcon,
   HelpCircleIcon,
+  ImageIcon,
   LayoutDashboardIcon,
   SettingsIcon,
   UsersIcon,
@@ -26,6 +27,7 @@ const navMain = [
   { title: "ภาพรวมร้าน", url: "/dashboard", icon: LayoutDashboardIcon },
   { title: "สต็อกสินค้า", url: "/dashboard/stock", icon: BoxesIcon },
   { title: "ลูกค้า (CRM)", url: "/dashboard/crm", icon: UsersIcon },
+  { title: "รูปภาพหน้าเว็บ", url: "/dashboard/site", icon: ImageIcon },
 ];
 
 const navSecondary = [

@@ -46,6 +46,7 @@ func main() {
 	registerProductRoutes(mux, shop)
 	registerOverviewRoutes(mux, shop)
 	registerUploadRoutes(mux, shop)
+	registerSiteRoutes(mux, shop)
 
 	port := os.Getenv("PORT")
 	if port == "" {
