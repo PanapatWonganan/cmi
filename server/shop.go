@@ -15,6 +15,7 @@ type Product struct {
 	SKU        string  `json:"sku"`
 	Name       string  `json:"name"`
 	Category   string  `json:"category"`
+	ImageURL   string  `json:"imageUrl,omitempty"`
 	UnitCost   float64 `json:"unitCost"`  // ต้นทุนต่อหน่วย
 	UnitPrice  float64 `json:"unitPrice"` // ราคาขายต่อหน่วย
 	OnHand     int     `json:"onHand"`
@@ -300,7 +301,7 @@ func (s *ShopStore) MarkContacted(id string) (*CustomerRow, bool) {
 
 // ---- Routes ----
 
-func registerShopRoutes(mux *http.ServeMux) {
+func registerShopRoutes(mux *http.ServeMux) *ShopStore {
 	shop := seedShop()
 
 	mux.HandleFunc("GET /api/stock/summary", func(w http.ResponseWriter, r *http.Request) {
@@ -323,4 +324,5 @@ func registerShopRoutes(mux *http.ServeMux) {
 		}
 		writeJSON(w, http.StatusOK, row)
 	})
+	return shop
 }

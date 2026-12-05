@@ -1,9 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { PackageSearchIcon, SearchIcon } from "lucide-react";
+import {
+  ImageUpIcon,
+  PackageIcon,
+  PackageSearchIcon,
+  SearchIcon,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -41,6 +47,7 @@ import {
   type StockRow,
   type StockSummary,
 } from "./api";
+import { UploadImageDialog } from "./upload-image-dialog";
 
 const TABS = [
   { value: "all", label: "ทั้งหมด" },
@@ -146,6 +153,7 @@ function SummaryRow() {
 function StockTable() {
   const [tab, setTab] = React.useState("all");
   const [q, setQ] = React.useState("");
+  const [uploadFor, setUploadFor] = React.useState<StockRow | null>(null);
   const query = new URLSearchParams();
   if (tab !== "all") query.set("status", tab);
   if (q.trim()) query.set("q", q.trim());
@@ -212,6 +220,7 @@ function StockTable() {
         <Table>
           <TableHeader className="bg-table-header">
             <TableRow>
+              <TableHead className="w-14">รูป</TableHead>
               <TableHead>สินค้า</TableHead>
               <TableHead className="text-right">คงเหลือ</TableHead>
               <TableHead className="hidden text-right md:table-cell">
@@ -231,6 +240,7 @@ function StockTable() {
                 ขายล่าสุด
               </TableHead>
               <TableHead>สถานะ</TableHead>
+              <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -238,6 +248,25 @@ function StockTable() {
               const meta = stockStatusMeta[row.status];
               return (
                 <TableRow key={row.id}>
+                  <TableCell>
+                    <button
+                      type="button"
+                      onClick={() => setUploadFor(row)}
+                      title="อัพโหลด/เปลี่ยนรูปสินค้า"
+                      className="border-input hover:border-primary group flex size-10 items-center justify-center overflow-hidden rounded-md border transition-colors"
+                    >
+                      {row.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={row.imageUrl}
+                          alt={row.name}
+                          className="size-full object-cover"
+                        />
+                      ) : (
+                        <PackageIcon className="text-muted-foreground group-hover:text-primary size-4" />
+                      )}
+                    </button>
+                  </TableCell>
                   <TableCell>
                     <div className="flex flex-col">
                       <span className="font-medium">{row.name}</span>
@@ -291,12 +320,29 @@ function StockTable() {
                       {meta.label}
                     </Badge>
                   </TableCell>
+                  <TableCell>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`อัพโหลดรูป ${row.name}`}
+                      onClick={() => setUploadFor(row)}
+                    >
+                      <ImageUpIcon />
+                    </Button>
+                  </TableCell>
                 </TableRow>
               );
             })}
           </TableBody>
         </Table>
       )}
+      <UploadImageDialog
+        product={uploadFor}
+        open={uploadFor !== null}
+        onOpenChange={(o) => {
+          if (!o) setUploadFor(null);
+        }}
+      />
     </Card>
   );
 }

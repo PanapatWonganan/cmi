@@ -58,6 +58,7 @@ export type StockRow = {
   sku: string;
   name: string;
   category: string;
+  imageUrl?: string;
   unitCost: number;
   unitPrice: number;
   onHand: number;
@@ -133,6 +134,20 @@ export const customerStatusMeta: Record<
   risk: { label: "เสี่ยงหาย", dot: "bg-destructive" },
   contacted: { label: "ติดตามแล้ว", dot: "bg-primary" },
 };
+
+export async function uploadProductImage(id: string, file: File) {
+  const form = new FormData();
+  form.append("image", file);
+  const res = await fetch(`/api/products/${id}/image`, {
+    method: "POST",
+    body: form,
+  });
+  const body = (await res.json().catch(() => null)) as
+    | { imageUrl?: string; error?: string }
+    | null;
+  if (!res.ok) throw new Error(body?.error ?? `API ${res.status}`);
+  return body!.imageUrl!;
+}
 
 export async function markContacted(id: string) {
   const res = await fetch(`/api/crm/customers/${id}/contact`, {
