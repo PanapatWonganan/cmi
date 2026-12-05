@@ -188,6 +188,7 @@ func main() {
 	mux := http.NewServeMux()
 	registerShopRoutes(mux, shop)
 	registerSalesRoutes(mux, shop)
+	registerProductRoutes(mux, shop)
 	registerUploadRoutes(mux, shop)
 
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {

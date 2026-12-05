@@ -135,6 +135,50 @@ export const customerStatusMeta: Record<
   contacted: { label: "ติดตามแล้ว", dot: "bg-primary" },
 };
 
+async function apiJSON<T>(
+  url: string,
+  method: string,
+  body?: unknown,
+): Promise<T> {
+  const res = await fetch(url, {
+    method,
+    headers: body !== undefined ? { "Content-Type": "application/json" } : {},
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const data = (await res.json().catch(() => null)) as
+    | (T & { error?: string })
+    | null;
+  if (!res.ok) throw new Error(data?.error ?? `API ${res.status}`);
+  return data as T;
+}
+
+export type ProductInput = {
+  sku?: string;
+  name?: string;
+  category?: string;
+  unitCost?: number;
+  unitPrice?: number;
+  reorder?: number;
+  daysSupply?: number;
+  onHand?: number;
+};
+
+export const createProduct = (input: ProductInput) =>
+  apiJSON<{ id: string }>("/api/products", "POST", input);
+
+export const updateProduct = (id: string, input: ProductInput) =>
+  apiJSON<{ id: string }>(`/api/products/${id}`, "PATCH", input);
+
+export const receiveStock = (id: string, qty: number, unitCost?: number) =>
+  apiJSON<{ id: string; onHand: number }>(
+    `/api/products/${id}/receive`,
+    "POST",
+    { qty, unitCost },
+  );
+
+export const deleteProduct = (id: string) =>
+  apiJSON<{ id: string }>(`/api/products/${id}`, "DELETE");
+
 export async function uploadProductImage(id: string, file: File) {
   const form = new FormData();
   form.append("image", file);

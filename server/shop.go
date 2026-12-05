@@ -97,6 +97,7 @@ func (s *ShopStore) stockRows() ([]StockRow, error) {
 	rows, err := s.db.Query(`
 		SELECT p.id, p.sku, p.name, p.category, p.image_url,
 		       p.unit_cost, p.unit_price, p.on_hand, p.reorder, p.days_supply,
+		       p.created_at,
 		       COALESCE(s30.qty, 0), COALESCE(s30.revenue, 0), COALESCE(s30.profit, 0),
 		       COALESCE(ls.last_sale, '')
 		FROM products p
@@ -117,8 +118,10 @@ func (s *ShopStore) stockRows() ([]StockRow, error) {
 	var out []StockRow
 	for rows.Next() {
 		var r StockRow
+		var createdAt string
 		if err := rows.Scan(&r.ID, &r.SKU, &r.Name, &r.Category, &r.ImageURL,
 			&r.UnitCost, &r.UnitPrice, &r.OnHand, &r.Reorder, &r.DaysSupply,
+			&createdAt,
 			&r.Sold30, &r.Revenue30, &r.Profit30, &r.LastSale); err != nil {
 			return nil, err
 		}
@@ -136,8 +139,17 @@ func (s *ShopStore) stockRows() ([]StockRow, error) {
 		} else {
 			r.CoverDays = -1
 		}
+		// สินค้าที่ไม่เคยขาย: นับอายุจากวันที่เพิ่มเข้าระบบแทน
+		idleDays := r.DaysSinceSale
+		if r.LastSale == "" {
+			if createdAt != "" {
+				idleDays = daysSince(createdAt)
+			} else {
+				idleDays = deadAfterDays // ฐานข้อมูลเก่าไม่มีวันที่สร้าง
+			}
+		}
 		switch {
-		case r.OnHand > 0 && (r.LastSale == "" || r.DaysSinceSale >= deadAfterDays):
+		case r.OnHand > 0 && idleDays >= deadAfterDays:
 			r.Status = "dead"
 		case r.OnHand <= r.Reorder:
 			r.Status = "low"

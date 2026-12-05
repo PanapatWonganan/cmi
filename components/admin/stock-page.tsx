@@ -3,14 +3,37 @@
 import * as React from "react";
 import {
   ImageUpIcon,
+  MoreHorizontalIcon,
   PackageIcon,
+  PackagePlusIcon,
   PackageSearchIcon,
+  PencilIcon,
+  PlusIcon,
   SearchIcon,
   ShoppingCartIcon,
+  Trash2Icon,
 } from "lucide-react";
+import { toast } from "sonner";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Card,
   CardContent,
@@ -42,12 +65,16 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import {
   baht,
+  deleteProduct,
+  notifyDataChanged,
   stockStatusMeta,
   thaiDate,
   useApi,
   type StockRow,
   type StockSummary,
 } from "./api";
+import { ProductFormDialog } from "./product-form-dialog";
+import { ReceiveStockDialog } from "./receive-stock-dialog";
 import { SaleDialog } from "./sale-dialog";
 import { UploadImageDialog } from "./upload-image-dialog";
 
@@ -156,7 +183,31 @@ function StockTable() {
   const [tab, setTab] = React.useState("all");
   const [q, setQ] = React.useState("");
   const [uploadFor, setUploadFor] = React.useState<StockRow | null>(null);
-  const [saleOpen, setSaleOpen] = React.useState(false);
+  const [salePrefill, setSalePrefill] = React.useState<{
+    productId?: string;
+  } | null>(null);
+  const [createOpen, setCreateOpen] = React.useState(false);
+  const [editFor, setEditFor] = React.useState<StockRow | null>(null);
+  const [receiveFor, setReceiveFor] = React.useState<StockRow | null>(null);
+  const [deleteFor, setDeleteFor] = React.useState<StockRow | null>(null);
+  const [deleting, setDeleting] = React.useState(false);
+
+  async function confirmDelete() {
+    if (!deleteFor) return;
+    setDeleting(true);
+    try {
+      await deleteProduct(deleteFor.id);
+      toast.success(`ลบ ${deleteFor.name} แล้ว`);
+      notifyDataChanged();
+      setDeleteFor(null);
+    } catch (err) {
+      toast.error(
+        `ลบไม่สำเร็จ: ${err instanceof Error ? err.message : err}`,
+      );
+    } finally {
+      setDeleting(false);
+    }
+  }
   const query = new URLSearchParams();
   if (tab !== "all") query.set("status", tab);
   if (q.trim()) query.set("q", q.trim());
@@ -193,7 +244,11 @@ function StockTable() {
               ))}
             </TabsList>
           </Tabs>
-          <Button onClick={() => setSaleOpen(true)}>
+          <Button variant="outline" onClick={() => setCreateOpen(true)}>
+            <PlusIcon />
+            เพิ่มสินค้า
+          </Button>
+          <Button onClick={() => setSalePrefill({})}>
             <ShoppingCartIcon />
             บันทึกการขาย
           </Button>
@@ -328,14 +383,49 @@ function StockTable() {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`อัพโหลดรูป ${row.name}`}
-                      onClick={() => setUploadFor(row)}
-                    >
-                      <ImageUpIcon />
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`เมนู ${row.name}`}
+                          />
+                        }
+                      >
+                        <MoreHorizontalIcon />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onClick={() =>
+                            setSalePrefill({ productId: row.id })
+                          }
+                        >
+                          <ShoppingCartIcon />
+                          บันทึกการขาย
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setReceiveFor(row)}>
+                          <PackagePlusIcon />
+                          รับของเข้า
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setEditFor(row)}>
+                          <PencilIcon />
+                          แก้ไขสินค้า
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setUploadFor(row)}>
+                          <ImageUpIcon />
+                          อัพโหลดรูป
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={() => setDeleteFor(row)}
+                        >
+                          <Trash2Icon />
+                          ลบสินค้า
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               );
@@ -350,12 +440,68 @@ function StockTable() {
           if (!o) setUploadFor(null);
         }}
       />
-      {saleOpen && (
+      {salePrefill !== null && (
         <SaleDialog
-          open={saleOpen}
-          onOpenChange={(o) => setSaleOpen(o)}
+          open
+          onOpenChange={(o) => {
+            if (!o) setSalePrefill(null);
+          }}
+          prefill={salePrefill}
         />
       )}
+      {createOpen && (
+        <ProductFormDialog
+          product={null}
+          open
+          onOpenChange={(o) => {
+            if (!o) setCreateOpen(false);
+          }}
+        />
+      )}
+      {editFor !== null && (
+        <ProductFormDialog
+          product={editFor}
+          open
+          onOpenChange={(o) => {
+            if (!o) setEditFor(null);
+          }}
+        />
+      )}
+      <ReceiveStockDialog
+        product={receiveFor}
+        open={receiveFor !== null}
+        onOpenChange={(o) => {
+          if (!o) setReceiveFor(null);
+        }}
+      />
+      <AlertDialog
+        open={deleteFor !== null}
+        onOpenChange={(o) => {
+          if (!o) setDeleteFor(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>ลบสินค้า?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteFor?.name} ({deleteFor?.sku}) จะถูกลบถาวร
+              สินค้าที่มีประวัติขายแล้วระบบจะไม่ยอมลบ
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>ยกเลิก</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                void confirmDelete();
+              }}
+              disabled={deleting}
+            >
+              ลบสินค้า
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

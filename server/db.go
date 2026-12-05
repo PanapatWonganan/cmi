@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS products (
 	unit_price  REAL NOT NULL DEFAULT 0,
 	on_hand     INTEGER NOT NULL DEFAULT 0,
 	reorder     INTEGER NOT NULL DEFAULT 0,
-	days_supply INTEGER NOT NULL DEFAULT 30
+	days_supply INTEGER NOT NULL DEFAULT 30,
+	created_at  TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS customers (
 	id           TEXT PRIMARY KEY,
@@ -50,6 +51,8 @@ func openDB(path string) (*sql.DB, error) {
 	if _, err := db.Exec(schema); err != nil {
 		return nil, fmt.Errorf("schema: %w", err)
 	}
+	// migration สำหรับฐานข้อมูลที่สร้างก่อนมีคอลัมน์นี้ (มีอยู่แล้วจะ error ซึ่งข้ามได้)
+	_, _ = db.Exec(`ALTER TABLE products ADD COLUMN created_at TEXT NOT NULL DEFAULT ''`)
 	if err := seedIfEmpty(db); err != nil {
 		return nil, fmt.Errorf("seed: %w", err)
 	}
