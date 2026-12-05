@@ -73,6 +73,7 @@ import {
   type StockRow,
   type StockSummary,
 } from "./api";
+import { useAuth } from "./auth";
 import { ProductFormDialog } from "./product-form-dialog";
 import { ReceiveStockDialog } from "./receive-stock-dialog";
 import { SaleDialog } from "./sale-dialog";
@@ -180,6 +181,7 @@ function SummaryRow() {
 }
 
 function StockTable() {
+  const isOwner = useAuth()?.role === "owner";
   const [tab, setTab] = React.useState("all");
   const [q, setQ] = React.useState("");
   const [uploadFor, setUploadFor] = React.useState<StockRow | null>(null);
@@ -244,10 +246,12 @@ function StockTable() {
               ))}
             </TabsList>
           </Tabs>
-          <Button variant="outline" onClick={() => setCreateOpen(true)}>
-            <PlusIcon />
-            เพิ่มสินค้า
-          </Button>
+          {isOwner && (
+            <Button variant="outline" onClick={() => setCreateOpen(true)}>
+              <PlusIcon />
+              เพิ่มสินค้า
+            </Button>
+          )}
           <Button onClick={() => setSalePrefill({})}>
             <ShoppingCartIcon />
             บันทึกการขาย
@@ -408,22 +412,28 @@ function StockTable() {
                           <PackagePlusIcon />
                           รับของเข้า
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => setEditFor(row)}>
-                          <PencilIcon />
-                          แก้ไขสินค้า
-                        </DropdownMenuItem>
+                        {isOwner && (
+                          <DropdownMenuItem onClick={() => setEditFor(row)}>
+                            <PencilIcon />
+                            แก้ไขสินค้า
+                          </DropdownMenuItem>
+                        )}
                         <DropdownMenuItem onClick={() => setUploadFor(row)}>
                           <ImageUpIcon />
                           อัพโหลดรูป
                         </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          variant="destructive"
-                          onClick={() => setDeleteFor(row)}
-                        >
-                          <Trash2Icon />
-                          ลบสินค้า
-                        </DropdownMenuItem>
+                        {isOwner && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onClick={() => setDeleteFor(row)}
+                            >
+                              <Trash2Icon />
+                              ลบสินค้า
+                            </DropdownMenuItem>
+                          </>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

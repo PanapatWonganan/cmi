@@ -182,10 +182,14 @@ func main() {
 	if err != nil {
 		log.Fatalf("open db: %v", err)
 	}
+	if err := seedUsers(db); err != nil {
+		log.Fatalf("seed users: %v", err)
+	}
 	shop := &ShopStore{db: db}
 
 	store := &Store{bills: seed()}
 	mux := http.NewServeMux()
+	registerAuthRoutes(mux, shop)
 	registerShopRoutes(mux, shop)
 	registerSalesRoutes(mux, shop)
 	registerProductRoutes(mux, shop)
@@ -224,5 +228,5 @@ func main() {
 		port = "8080"
 	}
 	log.Printf("Backoffice API listening on :%s", port)
-	log.Fatal(http.ListenAndServe(":"+port, cors(mux)))
+	log.Fatal(http.ListenAndServe(":"+port, cors(authMiddleware(shop, mux))))
 }

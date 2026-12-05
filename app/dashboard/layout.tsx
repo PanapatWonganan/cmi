@@ -1,6 +1,7 @@
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 import { AdminSidebar } from "@/components/admin/app-sidebar";
+import { AuthProvider } from "@/components/admin/auth";
 import { AdminHeader } from "@/components/admin/site-header";
 
 export const metadata = { title: "หลังบ้าน · แดชบอร์ด" };
@@ -19,8 +20,10 @@ export default function DashboardLayout({
     >
       <AdminSidebar variant="sidebar" />
       <SidebarInset className="bg-canvas">
-        <AdminHeader />
-        {children}
+        <AuthProvider>
+          <AdminHeader />
+          {children}
+        </AuthProvider>
       </SidebarInset>
     </SidebarProvider>
   );

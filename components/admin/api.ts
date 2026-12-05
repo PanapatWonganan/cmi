@@ -135,6 +135,12 @@ export const customerStatusMeta: Record<
   contacted: { label: "ติดตามแล้ว", dot: "bg-primary" },
 };
 
+function redirectToLogin() {
+  if (window.location.pathname !== "/login") {
+    window.location.href = "/login";
+  }
+}
+
 async function apiJSON<T>(
   url: string,
   method: string,
@@ -145,11 +151,41 @@ async function apiJSON<T>(
     headers: body !== undefined ? { "Content-Type": "application/json" } : {},
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
+  if (res.status === 401 && !url.startsWith("/api/auth/")) {
+    redirectToLogin();
+  }
   const data = (await res.json().catch(() => null)) as
     | (T & { error?: string })
     | null;
   if (!res.ok) throw new Error(data?.error ?? `API ${res.status}`);
   return data as T;
+}
+
+// ---- Auth ----
+
+export type AuthUser = {
+  id: string;
+  username: string;
+  name: string;
+  role: "owner" | "staff";
+};
+
+export const login = (username: string, password: string) =>
+  apiJSON<AuthUser>("/api/auth/login", "POST", { username, password });
+
+export const logout = () =>
+  apiJSON<{ status: string }>("/api/auth/logout", "POST");
+
+export const changePassword = (oldPassword: string, newPassword: string) =>
+  apiJSON<{ status: string }>("/api/auth/password", "POST", {
+    oldPassword,
+    newPassword,
+  });
+
+export async function fetchMe(): Promise<AuthUser | null> {
+  const res = await fetch("/api/auth/me");
+  if (!res.ok) return null;
+  return (await res.json()) as AuthUser;
 }
 
 export type ProductInput = {
@@ -256,6 +292,7 @@ export function useApi<T>(url: string) {
     setLoading(true);
     fetch(url, { signal: controller.signal })
       .then((res) => {
+        if (res.status === 401) redirectToLogin();
         if (!res.ok) throw new Error(`API ${res.status}`);
         return res.json() as Promise<T>;
       })
