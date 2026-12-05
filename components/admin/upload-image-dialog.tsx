@@ -17,7 +17,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 import { notifyDataChanged, uploadProductImage, type StockRow } from "./api";
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPT = ["image/jpeg", "image/png", "image/webp"];
 
 type Dim = { w: number; h: number };
@@ -38,25 +38,17 @@ function readDimensions(file: File): Promise<Dim> {
   });
 }
 
-/** คำเตือนเชิงแนะนำ (ไม่บล็อกการอัพโหลด) */
-function adviseOn(file: File, dim: Dim): string[] {
+/** คำเตือนเชิงแนะนำ (ไม่บล็อกการอัพโหลด) — เรื่องขนาดไฟล์ระบบจัดการให้แล้ว */
+function adviseOn(_file: File, dim: Dim): string[] {
   const warns: string[] = [];
   if (dim.w < 800 || dim.h < 800)
     warns.push(
-      `รูปเล็กไป (${dim.w}×${dim.h}px) — แนะนำอย่างน้อย 1200×1200px จะได้คมบนจอ Retina`,
+      `รูปเล็กไป (${dim.w}×${dim.h}px) — แนะนำอย่างน้อย 1200×1200px จะได้คมบนจอ Retina (ระบบไม่ขยายรูปให้ เพราะจะแตก)`,
     );
   const ratio = dim.w / dim.h;
   if (ratio < 0.95 || ratio > 1.05)
     warns.push(
       `รูปไม่ใช่สี่เหลี่ยมจัตุรัส (${dim.w}×${dim.h}) — รูปสินค้าแนะนำ 1:1 เพื่อให้การ์ดสินค้าเรียงสวย`,
-    );
-  if (file.size > 500 * 1024)
-    warns.push(
-      `ไฟล์ ${(file.size / 1024 / 1024).toFixed(1)} MB — แนะนำบีบอัดให้ต่ำกว่า 500 KB (WebP ช่วยได้มาก) เพื่อให้หน้าเว็บโหลดเร็ว`,
-    );
-  if (file.type === "image/png" && file.size > 300 * 1024)
-    warns.push(
-      "PNG เหมาะกับรูปที่ต้องการพื้นหลังโปร่งใสเท่านั้น — รูปถ่ายสินค้าใช้ JPG/WebP จะเล็กกว่ามาก",
     );
   return warns;
 }
@@ -155,7 +147,7 @@ export function UploadImageDialog({
                   คลิกเพื่อเลือกรูป
                 </span>
                 <span className="text-muted-foreground text-xs">
-                  JPG / PNG / WebP · ไม่เกิน 5 MB
+                  JPG / PNG / WebP · ไม่เกิน 10 MB
                 </span>
               </>
             )}
@@ -188,15 +180,14 @@ export function UploadImageDialog({
             </p>
             <ul className="list-inside list-disc space-y-0.5">
               <li>
-                รูปสินค้า: <b>1200×1200px (1:1)</b> — เว็บแสดง ~600px
-                เผื่อจอ Retina 2 เท่า
+                รูปสินค้า: <b>1200×1200px ขึ้นไป (1:1)</b> — อัพรูปใหญ่มาได้เลย
               </li>
               <li>
-                สกุลไฟล์: <b>WebP</b> (เล็กสุด) หรือ JPG · PNG
-                เฉพาะพื้นหลังโปร่งใส
+                ระบบ<b>ย่อเป็น 1200px และบีบอัดให้อัตโนมัติ</b> —
+                ไม่ต้องย่อเองก่อน
               </li>
               <li>
-                น้ำหนักไฟล์: <b>&lt; 500 KB</b> ต่อรูป เพื่อให้หน้าร้านโหลดไว
+                สกุลไฟล์: JPG / PNG / WebP · รูปโปร่งใสใช้ PNG
               </li>
               <li>พื้นหลังขาว/ครีมโทนเดียวกันทุก SKU จะเรียงสวยที่สุด</li>
             </ul>

@@ -1,25 +1,72 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
+	"image"
+	"image/jpeg"
+	"image/png"
 	"io"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
+
+	"golang.org/x/image/draw"
+	_ "golang.org/x/image/webp" // register WebP decoder
 )
 
 const (
-	maxUploadBytes = 5 << 20 // 5 MB
+	maxUploadBytes = 10 << 20 // 10 MB — ระบบย่อ/บีบอัดเองก่อนเก็บ
 	uploadDir      = "uploads"
+	maxDimension   = 1200 // ด้านยาวสุดหลังย่อ
+	jpegQuality    = 85
 )
 
 // สกุลไฟล์ที่รับ: ตรวจจาก magic bytes จริง ไม่ใช่นามสกุลไฟล์
-var allowedImageTypes = map[string]string{
-	"image/jpeg": ".jpg",
-	"image/png":  ".png",
-	"image/webp": ".webp",
+var allowedImageTypes = map[string]bool{
+	"image/jpeg": true,
+	"image/png":  true,
+	"image/webp": true,
+}
+
+// processImage decodes, downscales to maxDimension on the longest side,
+// and re-encodes: PNG with transparency stays PNG, everything else
+// becomes JPEG (q85). Returns the encoded bytes and file extension.
+func processImage(src io.Reader) ([]byte, string, int, int, error) {
+	img, _, err := image.Decode(src)
+	if err != nil {
+		return nil, "", 0, 0, fmt.Errorf("decode: %w", err)
+	}
+
+	b := img.Bounds()
+	w, h := b.Dx(), b.Dy()
+	if w > maxDimension || h > maxDimension {
+		scale := float64(maxDimension) / float64(max(w, h))
+		nw, nh := int(float64(w)*scale+0.5), int(float64(h)*scale+0.5)
+		dst := image.NewRGBA(image.Rect(0, 0, nw, nh))
+		draw.CatmullRom.Scale(dst, dst.Bounds(), img, b, draw.Over, nil)
+		img, w, h = dst, nw, nh
+	}
+
+	// รูปที่มีพิกเซลโปร่งใสคงเป็น PNG, นอกนั้นเป็น JPEG ให้ไฟล์เล็ก
+	opaque := true
+	if o, ok := img.(interface{ Opaque() bool }); ok {
+		opaque = o.Opaque()
+	}
+
+	var buf bytes.Buffer
+	if opaque {
+		if err := jpeg.Encode(&buf, img, &jpeg.Options{Quality: jpegQuality}); err != nil {
+			return nil, "", 0, 0, fmt.Errorf("encode: %w", err)
+		}
+		return buf.Bytes(), ".jpg", w, h, nil
+	}
+	if err := png.Encode(&buf, img); err != nil {
+		return nil, "", 0, 0, fmt.Errorf("encode: %w", err)
+	}
+	return buf.Bytes(), ".png", w, h, nil
 }
 
 // registerUploadRoutes wires product-image upload + static serving.
@@ -44,7 +91,7 @@ func registerUploadRoutes(mux *http.ServeMux, shop *ShopStore) {
 		r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes)
 		if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
 			writeJSON(w, http.StatusRequestEntityTooLarge,
-				map[string]string{"error": "ไฟล์ใหญ่เกิน 5 MB"})
+				map[string]string{"error": "ไฟล์ใหญ่เกิน 10 MB"})
 			return
 		}
 		file, _, err := r.FormFile("image")
@@ -58,8 +105,7 @@ func registerUploadRoutes(mux *http.ServeMux, shop *ShopStore) {
 		head := make([]byte, 512)
 		n, _ := io.ReadFull(file, head)
 		contentType := http.DetectContentType(head[:n])
-		ext, ok := allowedImageTypes[contentType]
-		if !ok {
+		if !allowedImageTypes[contentType] {
 			writeJSON(w, http.StatusUnsupportedMediaType,
 				map[string]string{"error": "รับเฉพาะ JPG, PNG, WebP (ไฟล์นี้เป็น " + contentType + ")"})
 			return
@@ -69,15 +115,17 @@ func registerUploadRoutes(mux *http.ServeMux, shop *ShopStore) {
 			return
 		}
 
-		// ตั้งชื่อใหม่เสมอ กัน path traversal และกัน cache ค้าง
-		name := fmt.Sprintf("%s-%d%s", id, time.Now().UnixMilli(), ext)
-		dst, err := os.Create(filepath.Join(uploadDir, name))
+		// ย่อเป็นสูงสุด 1200px + บีบอัดอัตโนมัติ
+		data, ext, outW, outH, err := processImage(file)
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "save error"})
+			writeJSON(w, http.StatusUnprocessableEntity,
+				map[string]string{"error": "อ่านไฟล์รูปไม่ได้ ไฟล์อาจเสียหาย"})
 			return
 		}
-		defer dst.Close()
-		if _, err := io.Copy(dst, file); err != nil {
+
+		// ตั้งชื่อใหม่เสมอ กัน path traversal และกัน cache ค้าง
+		name := fmt.Sprintf("%s-%d%s", id, time.Now().UnixMilli(), ext)
+		if err := os.WriteFile(filepath.Join(uploadDir, name), data, 0o644); err != nil {
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "save error"})
 			return
 		}
@@ -99,6 +147,11 @@ func registerUploadRoutes(mux *http.ServeMux, shop *ShopStore) {
 		}
 		shop.mu.Unlock()
 
-		writeJSON(w, http.StatusOK, map[string]string{"imageUrl": url})
+		writeJSON(w, http.StatusOK, map[string]any{
+			"imageUrl": url,
+			"width":    outW,
+			"height":   outH,
+			"bytes":    len(data),
+		})
 	})
 }
