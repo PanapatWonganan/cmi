@@ -47,9 +47,9 @@ export function AdminSidebar({
               render={<Link href="/dashboard" />}
             >
               <span className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md text-xs font-bold">
-                V
+                C
               </span>
-              <span className="text-base font-semibold">VENDR</span>
+              <span className="text-base font-semibold">CMMLIFE</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

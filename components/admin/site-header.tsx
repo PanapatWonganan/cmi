@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { BellIcon, LogOutIcon, SearchIcon, UserCircleIcon } from "lucide-react";
+import { toast } from "sonner";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -29,7 +30,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
-const user = { name: "ปณิดา ศรีสุข", email: "panida@vendr.co.th" };
+const user = { name: "ปณิดา ศรีสุข", email: "panida@cmmlife.co.th" };
 
 const pageTitles: Record<string, string> = {
   "/dashboard": "ภาพรวมจัดซื้อ",
@@ -51,7 +52,7 @@ export function AdminHeader() {
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem className="hidden md:block">
-              <BreadcrumbLink href="/dashboard">VENDR</BreadcrumbLink>
+              <BreadcrumbLink href="/dashboard">หลังบ้าน</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator className="hidden md:block" />
             <BreadcrumbItem>
@@ -66,7 +67,12 @@ export function AdminHeader() {
             </InputGroupAddon>
             <InputGroupInput placeholder="ค้นหาเอกสาร…" />
           </InputGroup>
-          <Button variant="ghost" size="icon-sm" aria-label="การแจ้งเตือน">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="การแจ้งเตือน"
+            onClick={() => toast.info("ยังไม่มีการแจ้งเตือนใหม่")}
+          >
             <BellIcon />
           </Button>
           <DropdownMenu>

@@ -214,6 +214,6 @@ func main() {
 	if port == "" {
 		port = "8080"
 	}
-	log.Printf("VENDR API listening on :%s", port)
+	log.Printf("Backoffice API listening on :%s", port)
 	log.Fatal(http.ListenAndServe(":"+port, cors(mux)))
 }

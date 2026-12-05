@@ -3,7 +3,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/components/admin/app-sidebar";
 import { AdminHeader } from "@/components/admin/site-header";
 
-export const metadata = { title: "VENDR · แดชบอร์ด" };
+export const metadata = { title: "หลังบ้าน · แดชบอร์ด" };
 
 export default function DashboardLayout({
   children,
