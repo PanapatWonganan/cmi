@@ -180,6 +180,7 @@ func cors(next http.Handler) http.Handler {
 func main() {
 	store := &Store{bills: seed()}
 	mux := http.NewServeMux()
+	registerShopRoutes(mux)
 
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})

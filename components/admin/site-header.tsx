@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { BellIcon, LogOutIcon, SearchIcon, UserCircleIcon } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -30,7 +31,15 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 
 const user = { name: "ปณิดา ศรีสุข", email: "panida@vendr.co.th" };
 
+const pageTitles: Record<string, string> = {
+  "/dashboard": "ภาพรวมจัดซื้อ",
+  "/dashboard/stock": "สต็อกสินค้า",
+  "/dashboard/crm": "ลูกค้า (CRM)",
+};
+
 export function AdminHeader() {
+  const pathname = usePathname();
+  const title = pageTitles[pathname] ?? "แดชบอร์ด";
   return (
     <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b">
       <div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
@@ -46,7 +55,7 @@ export function AdminHeader() {
             </BreadcrumbItem>
             <BreadcrumbSeparator className="hidden md:block" />
             <BreadcrumbItem>
-              <BreadcrumbPage>แดชบอร์ด</BreadcrumbPage>
+              <BreadcrumbPage>{title}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>

@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
-  BarChart3Icon,
-  BuildingIcon,
-  FileTextIcon,
+  BoxesIcon,
   HelpCircleIcon,
   LayoutDashboardIcon,
-  ReceiptTextIcon,
   SettingsIcon,
-  WalletIcon,
+  UsersIcon,
 } from "lucide-react";
 
 import {
@@ -25,12 +23,9 @@ import {
 } from "@/components/ui/sidebar";
 
 const navMain = [
-  { title: "แดชบอร์ด", url: "/dashboard", icon: LayoutDashboardIcon, active: true },
-  { title: "ใบขอซื้อ (PR)", url: "#", icon: FileTextIcon },
-  { title: "บิลคู่ค้า", url: "#", icon: ReceiptTextIcon },
-  { title: "งวดจ่ายเงิน", url: "#", icon: WalletIcon },
-  { title: "คู่ค้า", url: "#", icon: BuildingIcon },
-  { title: "รายงาน", url: "#", icon: BarChart3Icon },
+  { title: "ภาพรวมจัดซื้อ", url: "/dashboard", icon: LayoutDashboardIcon },
+  { title: "สต็อกสินค้า", url: "/dashboard/stock", icon: BoxesIcon },
+  { title: "ลูกค้า (CRM)", url: "/dashboard/crm", icon: UsersIcon },
 ];
 
 const navSecondary = [
@@ -41,6 +36,7 @@ const navSecondary = [
 export function AdminSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
+  const pathname = usePathname();
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -67,7 +63,7 @@ export function AdminSidebar({
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     tooltip={item.title}
-                    isActive={item.active}
+                    isActive={pathname === item.url}
                     render={<Link href={item.url} />}
                   >
                     <item.icon />

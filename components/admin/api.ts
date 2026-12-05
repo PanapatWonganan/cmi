@@ -49,6 +49,99 @@ export const thaiDate = (iso: string) =>
     year: "numeric",
   });
 
+// ---- Stock ----
+
+export type StockStatus = "ok" | "low" | "dead";
+
+export type StockRow = {
+  id: string;
+  sku: string;
+  name: string;
+  category: string;
+  unitCost: number;
+  unitPrice: number;
+  onHand: number;
+  reorder: number;
+  daysSupply: number;
+  sold30: number;
+  lastSale: string;
+  stockValue: number;
+  marginPct: number;
+  revenue30: number;
+  profit30: number;
+  daysSinceSale: number;
+  coverDays: number;
+  status: StockStatus;
+};
+
+export type StockSummary = {
+  stockValue: number;
+  revenue30: number;
+  cogs30: number;
+  grossProfit30: number;
+  marginPct: number;
+  deadCount: number;
+  deadValue: number;
+  lowCount: number;
+  skuCount: number;
+};
+
+export const stockStatusMeta: Record<
+  StockStatus,
+  { label: string; dot: string }
+> = {
+  ok: { label: "ปกติ", dot: "bg-emerald-500" },
+  low: { label: "ใกล้หมด", dot: "bg-amber-500" },
+  dead: { label: "Dead stock", dot: "bg-destructive" },
+};
+
+// ---- CRM ----
+
+export type CustomerStatus = "ok" | "due" | "risk" | "contacted";
+
+export type CustomerRow = {
+  id: string;
+  name: string;
+  channel: string;
+  contact: string;
+  productId: string;
+  productName: string;
+  qty: number;
+  lastOrder: string;
+  orders: number;
+  totalSpent: number;
+  contactedAt?: string;
+  runOutDate: string;
+  daysLeft: number;
+  status: CustomerStatus;
+};
+
+export type CRMSummary = {
+  customers: number;
+  repeatPct: number;
+  dueCount: number;
+  riskCount: number;
+  contacted7: number;
+};
+
+export const customerStatusMeta: Record<
+  CustomerStatus,
+  { label: string; dot: string }
+> = {
+  ok: { label: "ปกติ", dot: "bg-emerald-500" },
+  due: { label: "ถึงรอบติดตาม", dot: "bg-amber-500" },
+  risk: { label: "เสี่ยงหาย", dot: "bg-destructive" },
+  contacted: { label: "ติดตามแล้ว", dot: "bg-primary" },
+};
+
+export async function markContacted(id: string) {
+  const res = await fetch(`/api/crm/customers/${id}/contact`, {
+    method: "POST",
+  });
+  if (!res.ok) throw new Error(`API ${res.status}`);
+  return (await res.json()) as CustomerRow;
+}
+
 const DATA_CHANGED = "vendr:data-changed";
 
 /** Tell every useApi() on the page to reload (e.g. after a mutation). */
